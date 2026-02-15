@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Saif OS | Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* iOS Dark Theme Palette */
+            --bg-body: #000000;
+            --bg-card: #1c1c1e;
+            --text-primary: #ffffff;
+            --text-secondary: #8e8e93;
+            
+            --ios-blue: #0a84ff;
+            --ios-green: #30d158;
+            --ios-red: #ff453a;
+            --ios-indigo: #5e5ce6;
+            --ios-orange: #ff9f0a;
+            --ios-gray: #3a3a3c;
+            
+            --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+            --radius: 18px;
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; outline: none; }
+        
+        body { 
+            margin: 0; 
+            background-color: var(--bg-body); 
+            color: var(--text-primary); 
+            min-height: 100vh; 
+            padding-bottom: calc(90px + var(--safe-bottom)); 
+            overflow-x: hidden;
+            user-select: none; /* App-like feel */
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        /* --- Header --- */
+        header { text-align: center; margin: 20px 0 30px; padding-top: env(safe-area-inset-top); }
+        .wisdom-badge {
+            background: rgba(10, 132, 255, 0.15); color: var(--ios-blue);
+            padding: 6px 14px; border-radius: 50px; font-size: 0.8rem; font-weight: 600;
+            display: inline-block; margin-bottom: 10px;
+        }
+        h1 { font-size: 2rem; margin: 0; font-weight: 800; letter-spacing: -0.5px; }
+        .clock-sub { margin-top: 5px; color: var(--text-secondary); font-size: 0.95rem; font-weight: 500; }
+
+        /* --- Cards --- */
+        .card { 
+            background-color: var(--bg-card); 
+            border-radius: var(--radius); 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .card-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+        .card-title i { color: var(--ios-blue); }
+
+        /* --- Schedule --- */
+        .schedule-grid { display: flex; flex-direction: column; gap: 10px; }
+        .class-card {
+            background: rgba(255,255,255,0.05); border-radius: 14px; padding: 15px; position: relative;
+            display: flex; flex-direction: column; gap: 5px;
+            border-left: 4px solid var(--ios-blue);
+        }
+        .class-card.present { border-left-color: var(--ios-green); background: rgba(48, 209, 88, 0.1); }
+        .class-card.absent { border-left-color: var(--ios-red); background: rgba(255, 69, 58, 0.1); }
+        .class-card.cancelled { border-left-color: var(--text-secondary); opacity: 0.6; text-decoration: line-through; }
+
+        [contenteditable="true"]:focus { border-bottom: 1px solid var(--ios-blue); background: rgba(255,255,255,0.1); }
+
+        .time-badge { background: var(--ios-blue); color: white; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: bold; width: fit-content; }
+        
+        .status-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .st-btn { flex: 1; background: var(--ios-gray); border: none; color: white; padding: 8px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .st-btn.present { background: rgba(48, 209, 88, 0.2); color: var(--ios-green); }
+        .st-btn.absent { background: rgba(255, 69, 58, 0.2); color: var(--ios-red); }
+        .st-btn.active { box-shadow: inset 0 0 0 1px currentColor; }
+
+        .del-btn { position: absolute; left: 15px; top: 15px; color: var(--ios-red); opacity: 0.5; font-size: 0.9rem; }
+
+        /* --- Trackers --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .prayer-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px; }
+        .prayer-btn { background: var(--ios-gray); border: none; color: var(--text-secondary); padding: 12px 0; border-radius: 8px; font-weight: 600; font-size: 0.75rem; }
+        .prayer-btn.done { background: var(--ios-green); color: white; }
+
+        .stat-circle { width: 100%; aspect-ratio: 1; background: var(--ios-gray); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 10px; position: relative; overflow: hidden; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; z-index: 2; }
+        .stat-label { font-size: 0.8rem; color: var(--text-secondary); z-index: 2; }
+        
+        .btn-action { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; font-size: 0.95rem; background: var(--ios-blue); color: white; }
+        .btn-red { background: rgba(255, 69, 58, 0.15); color: var(--ios-red); }
+        .btn-purple { background: rgba(94, 92, 230, 0.15); color: var(--ios-indigo); }
+
+        /* --- Wallet Tab Styles --- */
+        .balance-card { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #1c1c1e 0%, #2c2c2e 100%); }
+        .balance-title { color: var(--text-secondary); font-size: 0.9rem; }
+        .balance-amount { font-size: 2.5rem; font-weight: 800; margin: 10px 0; color: white; }
+        .wallet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .w-btn { padding: 15px; border-radius: 14px; border: none; font-size: 1rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+        .w-in { background: rgba(48, 209, 88, 0.15); color: var(--ios-green); }
+        .w-out { background: rgba(255, 69, 58, 0.15); color: var(--ios-red); }
+        
+        .transaction-list { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+        .trans-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; }
+        .trans-info { display: flex; flex-direction: column; }
+        .trans-amount { font-weight: bold; }
+        .trans-date { font-size: 0.7rem; color: var(--text-secondary); }
+        .t-green { color: var(--ios-green); } .t-red { color: var(--ios-red); }
+
+        .modal { display: none; position: fixed; bottom: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: flex-end; }
+        .modal.active { display: flex; animation: slideUp 0.3s; }
+        .modal-content { background: var(--bg-card); width: 100%; padding: 25px; border-radius: 25px 25px 0 0; padding-bottom: calc(30px + env(safe-area-inset-bottom)); }
+        @keyframes slideUp { from {transform: translateY(100%);} to {transform: translateY(0);} }
+
+        /* --- Backup Section --- */
+        .backup-area { border: 1px dashed var(--text-secondary); border-radius: 12px; padding: 20px; text-align: center; margin-top: 15px; }
+        .file-input { display: none; }
+
+        /* --- Inputs --- */
+        input, select, textarea { width: 100%; background: #2c2c2e; border: none; padding: 14px; border-radius: 10px; color: white; font-size: 1rem; margin-bottom: 10px; }
+        
+        /* --- Bottom Nav (iPhone Style) --- */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 0 calc(10px + var(--safe-bottom));
+            display: flex; justify-content: space-around;
+            z-index: 1000;
+        }
+        .nav-btn {
+            background: none; border: none; color: var(--text-secondary);
+            font-size: 1.4rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+        }
+        .nav-btn span { font-size: 0.65rem; font-weight: 600; }
+        .nav-btn.active { color: var(--ios-blue); }
+
+        /* General Utilities */
+        .hidden { display: none; }
+        .view-section { display: none; padding-bottom: 20px; }
+        .view-section.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header>
+            <div id="wisdom-display" class="wisdom-badge">...</div>
+            <h1>Welcome Saif</h1>
+            <div class="clock-sub"><span id="clock">00:00</span> • <span id="date">...</span></div>
+        </header>
+
+        <div id="view-home" class="view-section active">
+            
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title"><i class="fa-regular fa-calendar"></i> الجدول</div>
+                    <div style="display:flex; gap:10px; align-items:center;">
+                        <select id="day-selector" onchange="renderSchedule()" style="margin:0; padding:5px 10px; font-size:0.9rem; width:auto;">
+                            <option value="Saturday">السبت</option><option value="Sunday">الأحد</option>
+                            <option value="Monday">الاثنين</option><option value="Tuesday">الثلاثاء</option>
+                            <option value="Wednesday">الأربعاء</option><option value="Thursday">الخميس</option>
+                        </select>
+                        <i class="fa-solid fa-plus-circle" style="font-size:1.5rem; color:var(--ios-blue); cursor:pointer;" onclick="addNewLecture()"></i>
+                    </div>
+                </div>
+                <div id="schedule-container" class="schedule-grid"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title"><i class="fa-solid fa-mosque"></i> الصلاة</div></div>
+                <div class="prayer-grid">
+                    <button class="prayer-btn" id="btn-fajr" onclick="togglePrayer('fajr')">فجر</button>
+                    <button class="prayer-btn" id="btn-dhuhr" onclick="togglePrayer('dhuhr')">ظهر</button>
+                    <button class="prayer-btn" id="btn-asr" onclick="togglePrayer('asr')">عصر</button>
+                    <button class="prayer-btn" id="btn-maghrib" onclick="togglePrayer('maghrib')">مغرب</button>
+                    <button class="prayer-btn" id="btn-isha" onclick="togglePrayer('isha')">عشاء</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card" style="text-align:center;">
+                    <div class="stat-label" style="margin-bottom:5px;"><i class="fa-solid fa-glass-water"></i> Water</div>
+                    <div class="stat-val"><span id="water-val">0</span><small>L</small></div>
+                    <button class="btn-action" style="margin-top:10px; padding:8px;" onclick="addWater()">+ 250ml</button>
+                </div>
+                <div class="card" style="text-align:center;">
+                    <div class="stat-label" style="margin-bottom:5px; color:var(--ios-red);"><i class="fa-solid fa-fire"></i> Smoke</div>
+                    <div id="smoke-timer" style="font-weight:bold; font-size:1rem; margin:10px 0;">0d 0h</div>
+                    <button class="btn-action btn-red" style="padding:8px;" onclick="resetTimer('smoke')">Reset</button>
+                </div>
+            </div>
+
+            <div class="card" style="text-align:center; border:1px solid rgba(94, 92, 230, 0.3);">
+                <div class="card-title" style="justify-content:center; color:var(--ios-indigo); margin-bottom:10px;">
+                    <i class="fa-solid fa-shield-halved"></i> Recovery Mode
+                </div>
+                <div id="fap-timer" style="font-size:1.5rem; font-weight:800; margin-bottom:10px;">0d 0h 0m</div>
+                <button class="btn-action btn-purple" onclick="resetTimer('fap')">I Failed</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">تذكير سريع</div></div>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="todo-input" placeholder="اكتب وامش..." style="margin:0;">
+                    <button class="btn-action" style="width:auto; margin:0;" onclick="addTodo()">+</button>
+                </div>
+                <div id="todo-list" style="margin-top:15px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title" style="margin-bottom:10px;">تفريغ الدماغ</div>
+                <textarea id="daily-note" rows="3" placeholder="فضي دماغك هنا..."></textarea>
+                <button class="btn-action" style="background:var(--ios-green);" onclick="archiveDay()">إنهاء اليوم</button>
+            </div>
+        </div>
+
+        <div id="view-wallet" class="view-section">
+            <div class="card balance-card">
+                <div class="balance-title">الرصيد الحالي</div>
+                <div class="balance-amount"><span id="total-balance">0</span> EGP</div>
+                <div class="wallet-actions">
+                    <button class="w-btn w-in" onclick="openMoneyModal('in')"><i class="fa-solid fa-arrow-down"></i> دخل</button>
+                    <button class="w-btn w-out" onclick="openMoneyModal('out')"><i class="fa-solid fa-arrow-up"></i> صرف</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><div class="card-title">سجل المعاملات</div><i class="fa-solid fa-trash" style="color:var(--ios-red); cursor:pointer;" onclick="clearWallet()"></i></div>
+                <div id="transaction-list" class="transaction-list"></div>
+            </div>
+        </div>
+
+        <div id="view-edu" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">المكتبة</div>
+                </div>
+                <div class="grid-2">
+                    <a href="https://www.youtube.com/results?search_query=cs50+arabic" target="_blank" class="edu-btn"><i class="fa-solid fa-code"></i><span>CS50</span></a>
+                    <a href="https://www.youtube.com/c/ZAmericanEnglish" target="_blank" class="edu-btn"><i class="fa-solid fa-language"></i><span>English</span></a>
+                    <a href="https://www.youtube.com/playlist?list=PLDoPjvoNmBAyE_gei5d18qkbI//_DaBt" target="_blank" class="edu-btn"><i class="fa-brands fa-python"></i><span>Python</span></a>
+                    <a href="#" class="edu-btn"><i class="fa-solid fa-user-secret"></i><span>Hack</span></a>
+                </div>
+                
+                <div class="card" style="margin-top:20px; background:rgba(0,0,0,0.2);">
+                    <div class="card-title" style="font-size:0.9rem; margin-bottom:10px;">إضافة رابط للمكتبة:</div>
+                    <input type="text" id="vault-title" placeholder="اسم المادة">
+                    <input type="text" id="vault-link" placeholder="الرابط (URL)">
+                    <button class="btn-action" onclick="addToVault()">حفظ</button>
+                </div>
+                <div id="vault-list" class="transaction-list"></div>
+            </div>
+        </div>
+
+        <div id="view-archive" class="view-section">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">إدارة البيانات (Backup)</div>
+                </div>
+                <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:15px;">احتفظ بنسخة من بياناتك (جدول، فلوس، مذاكرة) واسترجعها في أي وقت.</p>
+                <div style="display:flex; gap:10px;">
+                    <button class="btn-action" onclick="exportData()"><i class="fa-solid fa-download"></i> تحميل نسخة</button>
+                    <button class="btn-action" style="background:var(--ios-gray);" onclick="document.getElementById('import-file').click()"><i class="fa-solid fa-upload"></i> استرجاع</button>
+                    <input type="file" id="import-file" class="file-input" onchange="importData(this)">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">سجل الأيام السابقة</div>
+                    <span style="color:var(--ios-red); font-size:0.8rem; cursor:pointer;" onclick="clearHistory()">مسح السجل</span>
+                </div>
+                <div id="history-container"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal" id="money-modal">
+        <div class="modal-content">
+            <h3 id="money-modal-title" style="margin-top:0;">إضافة عملية</h3>
+            <input type="number" id="money-amount" placeholder="المبلغ (EGP)">
+            <input type="text" id="money-desc" placeholder="الوصف (مصروف، أكل، مواصلات...)">
+            <div style="display:flex; gap:10px; margin-top:15px;">
+                <button class="btn-action" onclick="saveTransaction()">حفظ</button>
+                <button class="btn-action" style="background:var(--ios-gray); color:white;" onclick="closeMoneyModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchView('home', this)"><i class="fa-solid fa-house"></i><span>يومي</span></button>
+        <button class="nav-btn" onclick="switchView('wallet', this)"><i class="fa-solid fa-wallet"></i><span>المحفظة</span></button>
+        <button class="nav-btn" onclick="switchView('edu', this)"><i class="fa-solid fa-graduation-cap"></i><span>تعليم</span></button>
+        <button class="nav-btn" onclick="switchView('archive', this)"><i class="fa-solid fa-bars"></i><span>الأرشيف</span></button>
+    </nav>
+
+    <script>
+        // --- DATA ---
+        const quotes = ["لا تؤجل عمل اليوم.", "العلم نور.", "استعن بالله.", "ابدأ الآن."];
+        const daysMap = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        
+        let scheduleData = JSON.parse(localStorage.getItem('saif_sch_v4')) || [];
+        let walletData = JSON.parse(localStorage.getItem('saif_wallet')) || [];
+        let vaultData = JSON.parse(localStorage.getItem('saif_vault_v4')) || [];
+        let historyData = JSON.parse(localStorage.getItem('saif_hist_v4')) || [];
+        let currentMoneyType = 'out';
+
+        // --- INIT ---
+        window.onload = () => {
+            updateClock(); setInterval(updateClock, 1000);
+            renderWisdom();
+            
+            // Set Default Schedule if empty
+            if(scheduleData.length === 0) {
+                scheduleData = [
+                    { id: 1, day: "Saturday", name: "أصول فقه", time: "08:00", loc: "مدرج 10" },
+                    { id: 2, day: "Monday", name: "شريعة", time: "10:00", loc: "مدرج 5" }
+                ];
+                localStorage.setItem('saif_sch_v4', JSON.stringify(scheduleData));
+            }
+            
+            document.getElementById('day-selector').value = daysMap[new Date().getDay()];
+            renderSchedule();
+            loadTrackers();
+            renderWallet();
+            renderVault();
+            renderHistory();
+            renderTodos();
+        };
+
+        // --- GENERAL ---
+        function renderWisdom() { document.getElementById('wisdom-display').innerText = quotes[Math.floor(Math.random() * quotes.length)]; }
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+            document.getElementById('date').innerText = now.toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'short'});
+        }
+        function switchView(id, btn) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-'+id).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        // --- SCHEDULE ---
+        function renderSchedule() {
+            const day = document.getElementById('day-selector').value;
+            const classes = scheduleData.filter(c => c.day === day);
+            const cont = document.getElementById('schedule-container');
+            cont.innerHTML = "";
+            
+            if(classes.length === 0) {
+                cont.innerHTML = `<div style="text-align:center; padding:20px; color:gray;">يوم راحة ☕</div>`;
+            } else {
+                classes.forEach(c => {
+                    const idx = scheduleData.findIndex(x => x.id === c.id);
+                    cont.innerHTML += `
+                    <div class="class-card">
+                        <i class="fa-solid fa-trash del-btn" onclick="delSch(${idx})"></i>
+                        <span class="time-badge" contenteditable="true" onblur="updSch(${idx}, 'time', this.innerText)">${c.time}</span>
+                        <strong style="font-size:1.1rem" contenteditable="true" onblur="updSch(${idx}, 'name', this.innerText)">${c.name}</strong>
+                        <small style="color:gray" contenteditable="true" onblur="updSch(${idx}, 'loc', this.innerText)">${c.loc}</small>
+                    </div>`;
+                });
+            }
+        }
+        function updSch(i, k, v) { scheduleData[i][k] = v; localStorage.setItem('saif_sch_v4', JSON.stringify(scheduleData)); }
+        function addNewLecture() {
+            const day = document.getElementById('day-selector').value;
+            scheduleData.push({ id: Date.now(), day: day, name: "مادة جديدة", time: "00:00", loc: "قاعة" });
+            localStorage.setItem('saif_sch_v4', JSON.stringify(scheduleData));
+            renderSchedule();
+        }
+        function delSch(i) {
+            if(confirm("حذف؟")) { scheduleData.splice(i,1); localStorage.setItem('saif_sch_v4', JSON.stringify(scheduleData)); renderSchedule(); }
+        }
+
+        // --- TRACKERS ---
+        function togglePrayer(p) {
+            const s = JSON.parse(localStorage.getItem('saif_pray')) || {};
+            s[p] = !s[p]; localStorage.setItem('saif_pray', JSON.stringify(s)); loadTrackers();
+        }
+        function addWater() {
+            let w = parseInt(localStorage.getItem('saif_water')) || 0;
+            localStorage.setItem('saif_water', w + 250); loadTrackers();
+        }
+        function resetTimer(t) {
+            if(confirm("Reset Counter?")) { localStorage.setItem(`saif_${t}_start`, Date.now()); loadTrackers(); }
+        }
+        function loadTrackers() {
+            const s = JSON.parse(localStorage.getItem('saif_pray')) || {};
+            ['fajr','dhuhr','asr','maghrib','isha'].forEach(p => {
+                document.getElementById(`btn-${p}`).className = s[p] ? 'prayer-btn done' : 'prayer-btn';
+            });
+            document.getElementById('water-val').innerText = ((parseInt(localStorage.getItem('saif_water'))||0)/1000).toFixed(2);
+            updTimer('smoke'); updTimer('fap');
+        }
+        function updTimer(k) {
+            let start = localStorage.getItem(`saif_${k}_start`);
+            if(!start) { start = Date.now(); localStorage.setItem(`saif_${k}_start`, start); }
+            const diff = Date.now() - parseInt(start);
+            const d = Math.floor(diff / (86400000));
+            const h = Math.floor((diff % 86400000) / 3600000);
+            document.getElementById(`${k}-timer`).innerText = `${d}d ${h}h`;
+        }
+
+        // --- WALLET ---
+        function renderWallet() {
+            let total = 0;
+            const cont = document.getElementById('transaction-list');
+            cont.innerHTML = "";
+            
+            // Sort new first
+            walletData.sort((a,b) => b.id - a.id).forEach(t => {
+                if(t.type === 'in') total += parseFloat(t.amount);
+                else total -= parseFloat(t.amount);
+                
+                cont.innerHTML += `
+                <div class="trans-item">
+                    <div class="trans-info">
+                        <strong>${t.desc}</strong>
+                        <span class="trans-date">${new Date(t.id).toLocaleDateString()}</span>
+                    </div>
+                    <span class="trans-amount ${t.type==='in'?'t-green':'t-red'}">${t.type==='in'?'+':'-'} ${t.amount}</span>
+                </div>`;
+            });
+            document.getElementById('total-balance').innerText = total.toFixed(2);
+        }
+        function openMoneyModal(type) {
+            currentMoneyType = type;
+            document.getElementById('money-modal-title').innerText = type === 'in' ? 'إضافة دخل 💰' : 'تسجيل مصروف 💸';
+            document.getElementById('money-modal').classList.add('active');
+        }
+        function closeMoneyModal() { document.getElementById('money-modal').classList.remove('active'); }
+        function saveTransaction() {
+            const amt = document.getElementById('money-amount').value;
+            const desc = document.getElementById('money-desc').value;
+            if(!amt || !desc) return;
+            walletData.push({ id: Date.now(), type: currentMoneyType, amount: amt, desc: desc });
+            localStorage.setItem('saif_wallet', JSON.stringify(walletData));
+            document.getElementById('money-amount').value = "";
+            document.getElementById('money-desc').value = "";
+            closeMoneyModal();
+            renderWallet();
+        }
+        function clearWallet() {
+            if(confirm("مسح كل المعاملات؟")) { walletData = []; localStorage.setItem('saif_wallet', "[]"); renderWallet(); }
+        }
+
+        // --- TODO & VAULT ---
+        function addTodo() {
+            const v = document.getElementById('todo-input').value; if(!v) return;
+            const l = JSON.parse(localStorage.getItem('saif_todo')) || []; l.push(v);
+            localStorage.setItem('saif_todo', JSON.stringify(l));
+            document.getElementById('todo-input').value=""; renderTodos();
+        }
+        function renderTodos() {
+            const l = JSON.parse(localStorage.getItem('saif_todo')) || [];
+            document.getElementById('todo-list').innerHTML = l.map((t,i) => `
+                <div class="todo-item"><span>${t}</span> <i class="fa-solid fa-check" onclick="delTodo(${i})"></i></div>`).join('');
+        }
+        function delTodo(i) { 
+            const l = JSON.parse(localStorage.getItem('saif_todo')); l.splice(i,1); 
+            localStorage.setItem('saif_todo', JSON.stringify(l)); renderTodos(); 
+        }
+
+        function addToVault() {
+            const t = document.getElementById('vault-title').value;
+            const l = document.getElementById('vault-link').value;
+            if(!t) return;
+            vaultData.push({title:t, link:l});
+            localStorage.setItem('saif_vault_v4', JSON.stringify(vaultData));
+            document.getElementById('vault-title').value=""; document.getElementById('vault-link').value="";
+            renderVault();
+        }
+        function renderVault() {
+            document.getElementById('vault-list').innerHTML = vaultData.map((v,i) => `
+                <div class="trans-item">
+                    <div class="trans-info">
+                        <strong contenteditable="true" onblur="updVault(${i},'title',this.innerText)">${v.title}</strong>
+                        <a href="${v.link}" target="_blank" style="font-size:0.8rem; color:var(--ios-blue)">فتح الرابط</a>
+                    </div>
+                    <i class="fa-solid fa-trash" style="color:var(--ios-red)" onclick="delVault(${i})"></i>
+                </div>`).join('');
+        }
+        function updVault(i,k,v) { vaultData[i][k]=v; localStorage.setItem('saif_vault_v4', JSON.stringify(vaultData)); }
+        function delVault(i) { vaultData.splice(i,1); localStorage.setItem('saif_vault_v4', JSON.stringify(vaultData)); renderVault(); }
+
+        // --- ARCHIVE & DATA ---
+        function archiveDay() {
+            if(!confirm("إنهاء اليوم؟")) return;
+            const entry = { date: new Date().toLocaleDateString('ar-EG'), note: document.getElementById('daily-note').value };
+            historyData.unshift(entry);
+            localStorage.setItem('saif_hist_v4', JSON.stringify(historyData));
+            // Reset daily
+            localStorage.removeItem('saif_pray'); localStorage.removeItem('saif_water');
+            document.getElementById('daily-note').value = "";
+            loadTrackers(); renderHistory();
+        }
+        function renderHistory() {
+            document.getElementById('history-container').innerHTML = historyData.map((h,i) => `
+                <div class="trans-item" style="display:block">
+                    <div style="font-weight:bold; margin-bottom:5px;">${h.date} <i class="fa-solid fa-trash" style="float:left; color:var(--ios-red)" onclick="delHist(${i})"></i></div>
+                    <div style="font-size:0.9rem; color:gray">${h.note || "لا توجد ملاحظات"}</div>
+                </div>`).join('');
+        }
+        function delHist(i) { historyData.splice(i,1); localStorage.setItem('saif_hist_v4', JSON.stringify(historyData)); renderHistory(); }
+        function clearHistory() { if(confirm("مسح الكل؟")) { historyData=[]; localStorage.setItem('saif_hist_v4', "[]"); renderHistory(); } }
+
+        // --- BACKUP / RESTORE ---
+        function exportData() {
+            const data = {
+                sch: scheduleData,
+                wallet: walletData,
+                vault: vaultData,
+                hist: historyData,
+                trackers: {
+                    smoke: localStorage.getItem('saif_smoke_start'),
+                    fap: localStorage.getItem('saif_fap_start')
+                }
+            };
+            const blob = new Blob([JSON.stringify(data)], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `saif_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.sch) localStorage.setItem('saif_sch_v4', JSON.stringify(data.sch));
+                    if(data.wallet) localStorage.setItem('saif_wallet', JSON.stringify(data.wallet));
+                    if(data.vault) localStorage.setItem('saif_vault_v4', JSON.stringify(data.vault));
+                    if(data.hist) localStorage.setItem('saif_hist_v4', JSON.stringify(data.hist));
+                    if(data.trackers) {
+                        if(data.trackers.smoke) localStorage.setItem('saif_smoke_start', data.trackers.smoke);
+                        if(data.trackers.fap) localStorage.setItem('saif_fap_start', data.trackers.fap);
+                    }
+                    alert("تم استرجاع البيانات بنجاح! سيتم تحديث الصفحة.");
+                    location.reload();
+                } catch(err) {
+                    alert("ملف غير صالح");
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
